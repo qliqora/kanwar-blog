@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Kanwar Journal — History, Society &amp; Law</title>
+<meta name="description" content="The Kanwar Journal — essays on history, society and everyday law by Advocate Kanwar Kashif ur Rehman, Bahawalnagar.">
+<style>
+:root{
+  --paper:#FAF5EA;
+  --paper2:#F3ECDA;
+  --ink:#191512;
+  --ink-soft:#4A4238;
+  --maroon:#6E1423;
+  --maroon-dark:#4E0D18;
+  --gold:#B98A2F;
+  --line:#D9CDB2;
+  --card:#FFFDF7;
+  --wa:#1FA855;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:Georgia,'Times New Roman',serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ---------- pen nib symbol (inline SVG used throughout) ---------- */
+.nib{display:inline-block;vertical-align:middle}
+
+/* ---------- ENTRANCE GATE ---------- */
+#gate{
+  position:fixed;inset:0;z-index:200;
+  background:
+    radial-gradient(ellipse at 50% 30%, #FFFDF4 0%, var(--paper) 55%, var(--paper2) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 22px;text-align:center;
+  transition:opacity .6s ease, visibility .6s;
+}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-rule{width:64px;height:2px;background:var(--maroon);margin:0 auto 18px}
+.gate-kicker{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--maroon);margin-bottom:14px}
+.gate-name{font-size:clamp(38px,10.5vw,58px);line-height:1.05;font-weight:700;letter-spacing:.5px;color:var(--ink)}
+.gate-name em{font-style:italic;color:var(--maroon)}
+.gate-sub{margin-top:14px;font-size:15px;font-style:italic;color:var(--ink-soft);max-width:300px;line-height:1.55}
+.gate-by{margin-top:10px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-soft)}
+#enterBtn{
+  margin-top:38px;width:104px;height:104px;border-radius:50%;
+  background:var(--maroon);border:3px solid var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 10px 30px rgba(110,20,35,.35), 0 0 0 8px rgba(110,20,35,.08);
+  transition:transform .18s ease;
+  animation:bob 2.6s ease-in-out infinite;
+}
+#enterBtn:active{transform:scale(.94)}
+#enterBtn .enter-word{color:#FFF7E6;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin-top:2px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.gate-foot{margin-top:34px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8A7D63}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none}
+#app.on{display:block}
+header.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(250,245,234,.97);
+  border-bottom:3px double var(--ink);
+  padding:12px 16px 10px;
+}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:860px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-badge{
+  width:40px;height:40px;flex:0 0 40px;border-radius:50%;
+  background:var(--maroon);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-name{font-size:21px;font-weight:700;line-height:1.05;white-space:nowrap}
+.brand-name em{font-style:italic;color:var(--maroon)}
+.brand-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);margin-top:2px}
+.date-line{font-size:11px;font-style:italic;color:var(--ink-soft);text-align:right;white-space:nowrap}
+@media(max-width:420px){.date-line{display:none}.brand-name{font-size:19px}}
+
+/* shortcut strip */
+.strip{
+  display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;max-width:860px;margin:0 auto;
+  scrollbar-width:none;
+}
+.strip::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);color:var(--ink);
+  border:1.5px solid var(--ink);border-radius:999px;
+  padding:7px 14px;font-size:13px;
+  transition:background .15s,color .15s;
+}
+.chip.active{background:var(--maroon);border-color:var(--maroon);color:#FFF7E6}
+.chip svg{flex:0 0 auto}
+
+main{max-width:860px;margin:0 auto;padding:0 16px 90px}
+.page{display:none;padding-top:18px}
+.page.on{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.backbtn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--ink);color:#FFF7E6;border:none;border-radius:999px;
+  padding:8px 16px 8px 12px;font-size:13px;margin-bottom:16px;
+}
+.backbtn:active{opacity:.85}
+
+/* ---------- AD SLOTS ---------- */
+.adslot{
+  border:1.5px dashed #B4A67F;background:#F7F1DF;border-radius:6px;
+  text-align:center;padding:14px 10px;margin:18px 0;color:#7A6C4C;
+}
+.adslot .ad-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;display:block}
+.adslot .ad-note{font-size:12px;font-style:italic;display:block;margin-top:4px;color:#96865F}
+.adslot.tall{padding:26px 10px}
+
+/* ---------- HOME ---------- */
+.hero{
+  border:2px solid var(--ink);background:var(--card);border-radius:8px;overflow:hidden;
+  box-shadow:5px 5px 0 rgba(25,21,18,.9);
+}
+.hero-cover{
+  background:linear-gradient(135deg,var(--maroon) 0%,var(--maroon-dark) 100%);
+  color:#F7E9D2;padding:30px 22px 24px;position:relative;overflow:hidden;
+}
+.hero-cover .big-nib{position:absolute;right:-14px;bottom:-20px;opacity:.16;transform:rotate(14deg)}
+.hero-cat{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.hero-title{font-size:clamp(25px,6.6vw,36px);line-height:1.18;margin-top:10px;font-weight:700}
+.hero-dek{margin-top:10px;font-size:15px;font-style:italic;line-height:1.55;color:#EBDCC0;max-width:520px}
+.hero-body{padding:16px 20px 18px}
+.hero-meta{font-size:12px;color:var(--ink-soft);letter-spacing:.4px}
+.readbtn{
+  margin-top:12px;display:inline-flex;align-items:center;gap:8px;
+  background:var(--maroon);color:#FFF7E6;border:none;border-radius:4px;
+  padding:11px 20px;font-size:14px;letter-spacing:.4px;
+}
+.readbtn:active{background:var(--maroon-dark)}
+
+.section-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  border-bottom:2px solid var(--ink);padding-bottom:6px;margin:28px 0 14px;
+}
+.section-head h2{font-size:20px;font-weight:700}
+.section-head h2 em{font-style:italic;color:var(--maroon)}
+.section-head span{font-size:12px;font-style:italic;color:var(--ink-soft)}
+
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+.card{
+  background:var(--card);border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;
+  text-align:left;width:100%;padding:0;display:block;
+  box-shadow:3px 3px 0 rgba(25,21,18,.85);
+  transition:transform .15s ease;
+}
+.card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(25,21,18,.85)}
+.card-cover{
+  padding:18px 18px 14px;color:#F3E7CB;position:relative;overflow:hidden;min-height:96px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.card-cover .cc-nib{position:absolute;right:-8px;top:-10px;opacity:.15;transform:rotate(16deg)}
+.card-cover.h{background:linear-gradient(130deg,#6E1423,#4E0D18)}
+.card-cover.s{background:linear-gradient(130deg,#274436,#16281E)}
+.card-cover.l{background:linear-gradient(130deg,#5C4517,#3A2C0E)}
+.card-cat{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.card-serif{font-size:19px;font-style:italic;line-height:1.25;margin-top:4px}
+.card-body{padding:13px 16px 15px}
+.card-title{font-size:17px;font-weight:700;line-height:1.3}
+.card-ex{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin-top:5px}
+.card-meta{font-size:11.5px;color:#8A7D63;margin-top:9px;letter-spacing:.3px}
+
+/* subscribe strip */
+.subscribe{
+  margin-top:30px;background:var(--ink);color:#F5EDD8;border-radius:8px;
+  padding:22px 20px;text-align:center;
+}
+.subscribe h3{font-size:20px;font-weight:700}
+.subscribe h3 em{font-style:italic;color:var(--gold)}
+.subscribe p{font-size:14px;font-style:italic;color:#D8CCAC;margin-top:7px;line-height:1.55}
+.wabtn{
+  margin-top:15px;display:inline-flex;align-items:center;gap:9px;
+  background:var(--wa);color:#FFFFFF;border:none;border-radius:999px;
+  padding:12px 22px;font-size:14.5px;text-decoration:none;font-family:Georgia,serif;
+}
+.wabtn:active{opacity:.88}
+
+/* ---------- CATEGORIES ---------- */
+.catgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:620px){.catgrid{grid-template-columns:1fr 1fr 1fr}}
+.catcard{
+  border:2px solid var(--ink);border-radius:8px;padding:22px 18px;text-align:left;width:100%;
+  box-shadow:4px 4px 0 rgba(25,21,18,.9);color:#F5EDD8;display:block;
+}
+.catcard.h{background:linear-gradient(140deg,#6E1423,#4E0D18)}
+.catcard.s{background:linear-gradient(140deg,#274436,#16281E)}
+.catcard.l{background:linear-gradient(140deg,#5C4517,#3A2C0E)}
+.catcard h3{font-size:21px;margin-top:10px}
+.catcard p{font-size:13.5px;font-style:italic;line-height:1.55;color:#E4D7B8;margin-top:6px}
+.catcard .count{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-top:12px;display:block;font-weight:700}
+
+/* ---------- ARTICLE ---------- */
+.article-cat{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--maroon);font-weight:700}
+.article-title{font-size:clamp(27px,7vw,40px);line-height:1.15;font-weight:700;margin-top:8px}
+.article-dek{font-size:16.5px;font-style:italic;color:var(--ink-soft);line-height:1.55;margin-top:10px}
+.article-meta{
+  display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#8A7D63;
+  border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
+  padding:9px 0;margin:16px 0 6px;
+}
+.article-body p{font-size:16.5px;line-height:1.78;margin-top:15px;color:#262019}
+.article-body p:first-of-type::first-letter{
+  font-size:46px;line-height:.85;float:left;padding:5px 9px 0 0;color:var(--maroon);font-weight:700;
+}
+.article-body h3{font-size:20px;margin-top:24px;color:var(--maroon-dark)}
+.pullquote{
+  border-left:4px solid var(--maroon);padding:6px 0 6px 16px;margin:22px 0;
+  font-size:19px;font-style:italic;line-height:1.5;color:var(--maroon-dark);
+}
+.article-foot{
+  margin-top:26px;background:var(--paper2);border:1.5px solid var(--line);border-radius:8px;padding:16px 18px;
+  font-size:14px;line-height:1.6;color:var(--ink-soft);font-style:italic;
+}
+
+/* ---------- ABOUT / CONTACT ---------- */
+.about-card{border:2px solid var(--ink);background:var(--card);border-radius:8px;box-shadow:5px 5px 0 rgba(25,21,18,.9);overflow:hidden}
+.about-head{background:linear-gradient(135deg,var(--maroon),var(--maroon-dark));color:#F7E9D2;padding:26px 22px;text-align:center}
+.avatar-ring{
+  width:86px;height:86px;margin:0 auto;border-radius:50%;background:var(--paper);
+  border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;
+}
+.about-head h2{font-size:24px;margin-top:13px}
+.about-head p{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-top:5px}
+.about-body{padding:20px 22px 22px}
+.about-body p{font-size:15.5px;line-height:1.75;margin-top:12px;color:#2B241B}
+.about-body p:first-child{margin-top:0}
+.fact-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.fact{
+  border:1.5px solid var(--ink);border-radius:999px;padding:6px 13px;font-size:12.5px;background:var(--paper);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.contact-line{
+  display:flex;align-items:center;gap:13px;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:8px;padding:15px 17px;margin-top:12px;text-decoration:none;width:100%;text-align:left;
+  box-shadow:3px 3px 0 rgba(25,21,18,.85);font-size:15px;
+}
+.contact-line small{display:block;font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:2px}
+.contact-ic{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:var(--maroon);display:flex;align-items:center;justify-content:center}
+.contact-ic.wa{background:var(--wa)}
+.plain-note{font-size:14.5px;line-height:1.7;color:var(--ink-soft);font-style:italic;margin-top:6px}
+
+footer.site{
+  border-top:3px double var(--ink);margin-top:44px;padding:20px 4px 6px;text-align:center;
+}
+footer.site .f-name{font-size:17px;font-weight:700}
+footer.site .f-name em{font-style:italic;color:var(--maroon)}
+footer.site p{font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:5px;line-height:1.6}
+
+/* ---------- CHATBOT ---------- */
+#botBtn{
+  position:fixed;right:16px;bottom:20px;z-index:120;
+  width:60px;height:60px;border-radius:50%;
+  background:var(--maroon);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 4px rgba(185,138,47,.35), 0 0 22px 6px rgba(110,20,35,.55), 0 8px 20px rgba(0,0,0,.3);
+  animation:bob 2.8s ease-in-out infinite;
+}
+#botBtn:active{transform:scale(.93)}
+#botPanel{
+  position:fixed;right:12px;bottom:90px;z-index:121;
+  width:min(330px,calc(100vw - 24px));max-height:62vh;
+  background:var(--card);border:2px solid var(--ink);border-radius:12px;
+  box-shadow:6px 6px 0 rgba(25,21,18,.9);
+  display:none;flex-direction:column;overflow:hidden;
+}
+#botPanel.open{display:flex}
+.bot-head{background:var(--maroon);color:#FFF3D6;padding:12px 15px;display:flex;align-items:center;gap:10px}
+.bot-head .bt{font-size:15.5px;font-weight:700}
+.bot-head .bs{font-size:11px;font-style:italic;color:#E9CF9F}
+.bot-head button{margin-left:auto;background:none;border:none;color:#FFF3D6;font-size:19px;line-height:1;padding:2px 4px}
+#botMsgs{padding:13px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;min-height:150px}
+.msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.5}
+.msg.bot{background:var(--paper2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--maroon);color:#FFF7E6;align-self:flex-end;border-bottom-right-radius:3px}
+.bot-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 10px}
+.qchip{background:var(--paper);border:1.5px solid var(--maroon);color:var(--maroon);border-radius:999px;padding:6px 11px;font-size:12.5px}
+.bot-input{display:flex;border-top:1.5px solid var(--line)}
+.bot-input input{
+  flex:1;border:none;background:transparent;padding:12px;font-size:14.5px;font-family:Georgia,serif;color:var(--ink);outline:none;min-width:0;
+}
+.bot-input button{background:var(--maroon);color:#FFF7E6;border:none;padding:0 17px;font-size:14px}
+</style>
+</head>
+<body>
+<script>
+(function(){var EXPIRY_UTC = Date.UTC(2026, 11, 3, 16, 0, 0);if(Date.now() > EXPIRY_UTC){document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo Expired</title></head><body style="margin:0;font-family:Georgia,serif;background:#faf7f0;color:#1a1a1a;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;"><div><h1 style="font-size:28px;margin:0 0 12px;">This demo has expired</h1><p style="font-size:16px;color:#555;max-width:420px;margin:0 auto;">The preview link for this demo website is no longer active. Please contact Qliqora to get your own website live.</p></div></body>';}})();
+</script>
+
+
+<!-- ================= ENTRANCE GATE ================= -->
+<div id="gate">
+  <div>
+    <div class="gate-rule"></div>
+    <div class="gate-kicker">Est. Bahawalnagar &middot; Est. on the Web Today</div>
+    <div class="gate-name">The Kanwar<br><em>Journal</em></div>
+    <p class="gate-sub">Essays on history, society and the law of everyday life — written from a lawyer&rsquo;s desk.</p>
+    <div class="gate-by">By Advocate Kanwar Kashif ur Rehman</div>
+    <button id="enterBtn" aria-label="Enter The Kanwar Journal">
+      <svg class="nib" width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF7E6" stroke-width="2.4" fill="rgba(255,247,230,.12)"/>
+        <circle cx="24" cy="27" r="4" stroke="#FFF7E6" stroke-width="2.2" fill="none"/>
+        <path d="M24 31 L24 42" stroke="#FFF7E6" stroke-width="2.2"/>
+        <path d="M24 4 L24 20" stroke="#FFF7E6" stroke-width="2.2"/>
+      </svg>
+      <span class="enter-word">Enter</span>
+    </button>
+    <div class="gate-foot">Tap the pen to begin reading</div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header class="topbar">
+    <div class="masthead">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg class="nib" width="21" height="21" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF7E6" stroke-width="2.6" fill="none"/>
+            <circle cx="24" cy="27" r="4" stroke="#FFF7E6" stroke-width="2.4" fill="none"/>
+            <path d="M24 31 L24 42 M24 4 L24 20" stroke="#FFF7E6" stroke-width="2.4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">The Kanwar <em>Journal</em></div>
+          <div class="brand-tag">History &middot; Society &middot; Law &amp; Life</div>
+        </div>
+      </div>
+      <div class="date-line" id="dateLine"></div>
+    </div>
+    <nav class="strip" id="strip">
+      <button class="chip active" data-go="home"><svg width="13" height="13" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="currentColor" stroke-width="3.4"/><circle cx="24" cy="27" r="4.5" stroke="currentColor" stroke-width="3"/></svg>Home</button>
+      <button class="chip" data-go="categories">Categories</button>
+      <button class="chip" data-go="article">Featured Story</button>
+      <button class="chip" data-go="about">About the Author</button>
+      <button class="chip" data-go="contact">Contact</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== HOME ========== -->
+    <section class="page on" id="page-home">
+      <div class="adslot" style="margin-top:4px">
+        <span class="ad-label">Advertisement</span>
+        <span class="ad-note">Google AdSense space — this is where ads appear and earnings begin</span>
+      </div>
+
+      <article class="hero">
+        <div class="hero-cover">
+          <svg class="big-nib" width="150" height="150" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#F7E9D2" stroke-width="1.6"/><circle cx="24" cy="27" r="4" stroke="#F7E9D2" stroke-width="1.6"/></svg>
+          <div class="hero-cat">Featured &middot; History</div>
+          <h1 class="hero-title">Bahawalnagar: The Town That Took a Nawab&rsquo;s Name</h1>
+          <p class="hero-dek">It began as a small settlement called Rojhanwali. Then a princely state, a railway line and the great Sutlej canals turned it into a town with a story worth telling.</p>
+        </div>
+        <div class="hero-body">
+          <div class="hero-meta">By Kanwar Kashif ur Rehman &middot; 1 Dec 2026 &middot; 6 min read</div>
+          <button class="readbtn" data-go="article">
+            <svg width="14" height="14" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF7E6" stroke-width="3.2"/><circle cx="24" cy="27" r="4.5" stroke="#FFF7E6" stroke-width="3"/></svg>
+            Read the Story
+          </button>
+        </div>
+      </article>
+
+      <div class="section-head"><h2>Latest <em>Essays</em></h2><span>fresh from the desk</span></div>
+      <div class="cards" id="cardGrid"></div>
+
+      <div class="adslot tall">
+        <span class="ad-label">Advertisement</span>
+        <span class="ad-note">Google AdSense space — a second earning slot between stories</span>
+      </div>
+
+      <div class="subscribe">
+        <h3>Never Miss an <em>Essay</em></h3>
+        <p>New writing on history and society, sent straight to your phone. Or say hello and suggest a topic — the Journal replies to every reader.</p>
+        <a class="wabtn" href="https://wa.me/923002700344?text=Assalam%20o%20Alaikum%2C%20I%20read%20The%20Kanwar%20Journal%20and%20want%20to%20subscribe%20to%20new%20essays." target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          Subscribe on WhatsApp
+        </a>
+      </div>
+    </section>
+
+    <!-- ========== CATEGORIES ========== -->
+    <section class="page" id="page-categories">
+      <button class="backbtn" data-go="home">&#8592; Back</button>
+      <div class="section-head" style="margin-top:2px"><h2>Browse by <em>Category</em></h2><span>three shelves</span></div>
+      <div class="catgrid">
+        <button class="catcard h" data-cat="History">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#F5EDD8" stroke-width="2.2"/><circle cx="24" cy="27" r="4" stroke="#F5EDD8" stroke-width="2"/></svg>
+          <h3>History</h3>
+          <p>Princely states, canals, railways and the towns of the Sutlej valley — the past that still shapes our present.</p>
+          <span class="count">4 Essays</span>
+        </button>
+        <button class="catcard s" data-cat="Society">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#F5EDD8" stroke-width="2.2"/><circle cx="24" cy="27" r="4" stroke="#F5EDD8" stroke-width="2"/></svg>
+          <h3>Society</h3>
+          <p>How we live now — social media, small-town change, and the everyday habits quietly rewriting our lives.</p>
+          <span class="count">2 Essays</span>
+        </button>
+        <button class="catcard l" data-cat="Law &amp; Life">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#F5EDD8" stroke-width="2.2"/><circle cx="24" cy="27" r="4" stroke="#F5EDD8" stroke-width="2"/></svg>
+          <h3>Law &amp; Life</h3>
+          <p>Notes from the courtroom: what the law really means for the common man, written in plain words.</p>
+          <span class="count">2 Essays</span>
+        </button>
+      </div>
+      <div class="section-head"><h2 id="catListTitle">All <em>Essays</em></h2><span id="catListHint">tap a shelf above to filter</span></div>
+      <div class="cards" id="catCardGrid"></div>
+    </section>
+
+    <!-- ========== ARTICLE ========== -->
+    <section class="page" id="page-article">
+      <button class="backbtn" data-go="home">&#8592; Back</button>
+      <div class="article-cat">History &middot; Featured Story</div>
+      <h1 class="article-title">Bahawalnagar: The Town That Took a Nawab&rsquo;s Name</h1>
+      <p class="article-dek">Before the railway, before the canals, there was a small settlement on the edge of the Cholistan called Rojhanwali. This is how it became Bahawalnagar.</p>
+      <div class="article-meta">
+        <span>By Kanwar Kashif ur Rehman</span><span>1 Dec 2026</span><span>6 min read</span><span>Bahawalnagar, Punjab</span>
+      </div>
+      <div class="article-body">
+        <p>Every town has two histories: the one written in official records, and the one its people carry in their memory. Bahawalnagar, sitting in the south of Punjab near the Sutlej River, is fortunate — its two histories agree on the most important point. This town was made, quite deliberately, by water, rail and the will of a princely state.</p>
+        <p>The settlement was first known as Rojhanwali, a modest cluster of homes in the orbit of the Bahawalpur State. In 1904 it was renamed Bahawalnagar in honour of Nawab Muhammad Bahawal Khan V, the ruler of Bahawalpur. A name, in those days, was not a formality. It was a declaration that the place now stood under the patronage of the state — and that the state intended to build here.</p>
+        <h3>The Railway Arrives</h3>
+        <p>What turned a renamed settlement into a real town was the railway. Bahawalnagar became a junction on the line running towards Fort Abbas and the desert frontier, and junctions have a way of collecting life around them: grain merchants, porters, tea stalls, lawyers. Produce from the surrounding villages flowed in by cart and flowed out by train. The town&rsquo;s bazaars grew in the confident, straight lines of a planned settlement.</p>
+        <div class="adslot">
+          <span class="ad-label">Advertisement</span>
+          <span class="ad-note">Google AdSense space — ads inside articles earn while readers read</span>
+        </div>
+        <h3>Water Changes Everything</h3>
+        <p>The second making of Bahawalnagar came from the Sutlej itself. Under the Sutlej Valley Project of the 1920s and 1930s, great canals — among them the Fordwah and Sadiqia canals — carried river water deep into dry land. Land that had grown little more than scrub began to grow cotton and wheat. New villages appeared on the canal banks, and Bahawalnagar grew as their market, their railhead and their court town.</p>
+        <div class="pullquote">&ldquo;A canal is never only water. It is schools, courts, marriages and markets — an entire society, flowing in a straight line.&rdquo;</div>
+        <p>In 1947 the Bahawalpur State acceded to Pakistan, and Bahawalnagar&rsquo;s princely chapter closed. But the town the state had built did not fade. It became a district headquarters in its own right, its courts and colleges drawing people from Haroonabad, Chishtian, Fort Abbas and Minchinabad — the same geography the canals had drawn half a century earlier.</p>
+        <p>Walk through the old bazaar today and the layers are still visible: a railway-era godown beside a new plaza, a canal bridge on the road to villages that did not exist before the water came. Bahawalnagar is not an ancient city, and it does not pretend to be. It is something rarer — a town whose birth certificate we can still read, written in a nawab&rsquo;s name, a railway timetable and the green lines of the Fordwah Canal.</p>
+        <p>That, perhaps, is the real lesson of its history. Places are not only inherited. They are built — by decisions, by water, and by people who believed a small settlement on the edge of the desert deserved a future. Rojhanwali believed it. Bahawalnagar is the proof.</p>
+      </div>
+      <div class="article-foot">Enjoyed this essay? New writing appears in the Journal every week — history, society and the law of everyday life, from Bahawalnagar to wherever you are reading.</div>
+      <div class="subscribe" style="margin-top:20px">
+        <h3>Read the Next <em>Essay</em> First</h3>
+        <p>Join the Journal&rsquo;s WhatsApp list and get each new essay the day it is published.</p>
+        <a class="wabtn" href="https://wa.me/923002700344?text=Assalam%20o%20Alaikum%2C%20I%20read%20your%20Bahawalnagar%20essay%20and%20want%20to%20subscribe." target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          Subscribe on WhatsApp
+        </a>
+      </div>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section class="page" id="page-about">
+      <button class="backbtn" data-go="home">&#8592; Back</button>
+      <div class="about-card">
+        <div class="about-head">
+          <div class="avatar-ring">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#6E1423" stroke-width="2.4"/><circle cx="24" cy="27" r="4" stroke="#6E1423" stroke-width="2.2"/><path d="M24 31 L24 42 M24 4 L24 20" stroke="#6E1423" stroke-width="2.2"/></svg>
+          </div>
+          <h2>Kanwar Kashif ur Rehman</h2>
+          <p>Advocate &middot; Writer</p>
+        </div>
+        <div class="about-body">
+          <p>By day, Kanwar Kashif ur Rehman practises law at Bahawalnagar, where his chamber serves clients from across the district. By early morning — before the courts open — he writes.</p>
+          <p>The Kanwar Journal is where his two lives meet. Years in the courtroom taught him that every case is a story and every story hides a lesson. Years of reading history taught him that our towns and habits were shaped by decisions most of us never heard about. Here, he writes about both: the princely states and canals of the Sutlej valley, the changing habits of our society, and what the law means for ordinary people.</p>
+          <p>His belief is simple: a society that reads its own history makes better decisions — in the courtroom, in the market, and at the ballot box.</p>
+          <div class="fact-row">
+            <span class="fact">Practising Advocate</span>
+            <span class="fact">Based in Bahawalnagar</span>
+            <span class="fact">Writes on History &amp; Society</span>
+            <span class="fact">New essay every week</span>
+          </div>
+        </div>
+      </div>
+      <div class="adslot tall">
+        <span class="ad-label">Advertisement</span>
+        <span class="ad-note">Google AdSense space — even the About page earns its place</span>
+      </div>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section class="page" id="page-contact">
+      <button class="backbtn" data-go="home">&#8592; Back</button>
+      <div class="section-head" style="margin-top:2px"><h2>Write to the <em>Journal</em></h2><span>replies within a day</span></div>
+      <p class="plain-note">Suggest a topic, correct a date, share a family story from the old Bahawalpur State — or simply say you enjoyed an essay. Every message is read personally.</p>
+      <a class="contact-line" href="https://wa.me/923002700344?text=Assalam%20o%20Alaikum%2C%20I%20am%20writing%20from%20The%20Kanwar%20Journal." target="_blank" rel="noopener">
+        <span class="contact-ic wa"><svg width="19" height="19" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.6.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg></span>
+        <span>WhatsApp the Journal<small>0300 2700344 — fastest reply</small></span>
+      </a>
+      <button class="contact-line" data-go="about">
+        <span class="contact-ic"><svg width="18" height="18" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF7E6" stroke-width="2.8"/><circle cx="24" cy="27" r="4.5" stroke="#FFF7E6" stroke-width="2.6"/></svg></span>
+        <span>About the Author<small>The advocate behind the pen</small></span>
+      </button>
+      <button class="contact-line" data-go="categories">
+        <span class="contact-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFF7E6" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span>
+        <span>Browse All Essays<small>History, Society, Law &amp; Life</small></span>
+      </button>
+      <div class="adslot">
+        <span class="ad-label">Advertisement</span>
+        <span class="ad-note">Google AdSense space — footer earning slot</span>
+      </div>
+    </section>
+
+    <footer class="site">
+      <div class="f-name">The Kanwar <em>Journal</em></div>
+      <p>Written and published by Advocate Kanwar Kashif ur Rehman<br>Mandi Sadiq Gunj, Bahawalnagar, Punjab, Pakistan</p>
+    </footer>
+  </main>
+</div>
+
+<!-- ================= CHATBOT ================= -->
+<button id="botBtn" aria-label="Chat with the Journal assistant" style="display:none">
+  <svg width="27" height="27" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF7E6" stroke-width="2.4"/><circle cx="24" cy="27" r="4" stroke="#FFF7E6" stroke-width="2.2"/><path d="M24 31 L24 42 M24 4 L24 20" stroke="#FFF7E6" stroke-width="2.2"/></svg>
+</button>
+<div id="botPanel" role="dialog" aria-label="Journal assistant">
+  <div class="bot-head">
+    <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#FFF3D6" stroke-width="2.6"/><circle cx="24" cy="27" r="4" stroke="#FFF3D6" stroke-width="2.4"/></svg>
+    <div><div class="bt">Journal Assistant</div><div class="bs">Ask about the blog or the author</div></div>
+    <button id="botClose" aria-label="Close chat">&times;</button>
+  </div>
+  <div id="botMsgs"></div>
+  <div class="bot-quick">
+    <button class="qchip" data-q="What is this blog about?">What is this blog about?</button>
+    <button class="qchip" data-q="Who is the author?">Who is the author?</button>
+    <button class="qchip" data-q="How does this blog earn?">How does it earn?</button>
+    <button class="qchip" data-q="How can I contact?">Contact</button>
+  </div>
+  <div class="bot-input">
+    <input id="botText" type="text" placeholder="Type your question..." autocomplete="off">
+    <button id="botSend">Send</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- soft sound (WebAudio, gentle click) ---------------- */
+var AC=null;
+function blip(freq){
+  try{
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.value=freq||620;
+    g.gain.setValueAtTime(0.0001,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.07,AC.currentTime+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.16);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+0.18);
+  }catch(e){}
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest('button')||e.target.closest('a')) blip(620);
+},true);
+
+/* ---------------- gate ---------------- */
+document.getElementById('enterBtn').addEventListener('click',function(){
+  blip(520);
+  setTimeout(function(){ blip(760); },110);
+  document.getElementById('gate').classList.add('gone');
+  document.getElementById('app').classList.add('on');
+  document.getElementById('botBtn').style.display='flex';
+  window.scrollTo(0,0);
+});
+
+/* ---------------- date line ---------------- */
+(function(){
+  var d=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('dateLine').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+})();
+
+/* ---------------- navigation ---------------- */
+function go(page){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+  var el=document.getElementById('page-'+page);
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.classList.toggle('active', c.getAttribute('data-go')===page);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-go]');
+  if(t){ go(t.getAttribute('data-go')); }
+});
+
+/* ---------------- article data + cards ---------------- */
+var ARTICLES=[
+  {cat:'History',cls:'h',serif:'Of Rivers &amp; Railways',title:'The Sutlej Valley Project: Canals That Turned a Desert Green',ex:'In the 1920s, engineers drew straight blue lines across a dry map. Within a decade, those lines were cotton fields, new villages and busy mandis.',date:'28 Nov 2026',read:'7 min read'},
+  {cat:'History',cls:'h',serif:'A State Remembered',title:'When Bahawalpur Was a Princely State',ex:'Nawabs, a state army, its own railway and postage stamps — the story of the state that joined Pakistan in 1947 and left its name on our towns.',date:'21 Nov 2026',read:'8 min read'},
+  {cat:'Society',cls:'s',serif:'The New Chowk',title:'Social Media: The Village Square in Every Pocket',ex:'The chowk has moved into our phones. What we gained in reach, we may be losing in patience — a note on how small towns talk now.',date:'17 Nov 2026',read:'5 min read'},
+  {cat:'Law & Life',cls:'l',serif:'From the Courtroom',title:'The Courtroom and the Common Man: Law in Plain Words',ex:'Most people meet the law only when something goes wrong. Here is what an advocate wishes every citizen knew before that day comes.',date:'12 Nov 2026',read:'6 min read'},
+  {cat:'History',cls:'h',serif:'Iron &amp; Empire',title:'The Junction That Connected a Desert Frontier',ex:'How a railway junction at Bahawalnagar quietly decided which villages would prosper and which would be forgotten.',date:'5 Nov 2026',read:'6 min read'},
+  {cat:'Society',cls:'s',serif:'Small Towns, Big Stories',title:'Why Every Small Town Needs Its Own Storytellers',ex:'Big cities have newspapers. Small towns have memory — and memory dies unless someone writes it down. That someone could be you.',date:'29 Oct 2026',read:'4 min read'},
+  {cat:'Law & Life',cls:'l',serif:'Notes on Justice',title:'What History Teaches Us About Patience in Public Life',ex:'From princely courts to today&rsquo;s tehsil kachehri, one lesson repeats: institutions earn trust slowly, and lose it in a single afternoon.',date:'22 Oct 2026',read:'5 min read'}
+];
+var NIB='<svg class="cc-nib" width="72" height="72" viewBox="0 0 48 48" fill="none"><path d="M24 4 L38 30 L24 44 L10 30 Z" stroke="#F3E7CB" stroke-width="1.6"/><circle cx="24" cy="27" r="4" stroke="#F3E7CB" stroke-width="1.6"/></svg>';
+function cardHTML(a){
+  return '<button class="card" data-go="article">'
+    +'<span class="card-cover '+a.cls+'">'+NIB+'<span class="card-cat">'+a.cat+'</span><span class="card-serif">'+a.serif+'</span></span>'
+    +'<span class="card-body"><span class="card-title">'+a.title+'</span>'
+    +'<span class="card-ex" style="display:block">'+a.ex+'</span>'
+    +'<span class="card-meta" style="display:block">'+a.date+' &middot; '+a.read+'</span></span></button>';
+}
+function renderCards(el, list){
+  el.innerHTML=list.map(cardHTML).join('');
+}
+renderCards(document.getElementById('cardGrid'), ARTICLES);
+renderCards(document.getElementById('catCardGrid'), ARTICLES);
+
+/* category filter */
+document.querySelectorAll('[data-cat]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var cat=btn.getAttribute('data-cat').replace('&amp;','&');
+    var list=ARTICLES.filter(function(a){ return a.cat===cat; });
+    renderCards(document.getElementById('catCardGrid'), list);
+    document.getElementById('catListTitle').innerHTML=cat.replace('&','&amp;')+' <em>Essays</em>';
+    document.getElementById('catListHint').textContent=list.length+' essays on this shelf';
+    document.getElementById('catListTitle').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* ---------------- chatbot ---------------- */
+var botPanel=document.getElementById('botPanel');
+var botMsgs=document.getElementById('botMsgs');
+var greeted=false;
+function addMsg(text, who){
+  var d=document.createElement('div');
+  d.className='msg '+who; d.textContent=text;
+  botMsgs.appendChild(d); botMsgs.scrollTop=botMsgs.scrollHeight;
+}
+function botAnswer(q){
+  var s=q.toLowerCase();
+  if(s.indexOf('author')>-1||s.indexOf('kanwar')>-1||s.indexOf('who')>-1)
+    return 'The Journal is written by Advocate Kanwar Kashif ur Rehman, a practising lawyer from Bahawalnagar. He writes in the early morning, before the courts open — you can read more on the About the Author page.';
+  if(s.indexOf('earn')>-1||s.indexOf('adsense')>-1||s.indexOf('ad')>-1||s.indexOf('money')>-1||s.indexOf('income')>-1)
+    return 'This blog earns through Google AdSense. The boxes marked "Advertisement" are the ad slots — on the home page, inside articles and in the footer. When readers visit and ads are shown or clicked, the blog earns. More readers, more essays, more earning.';
+  if(s.indexOf('contact')>-1||s.indexOf('whatsapp')>-1||s.indexOf('number')>-1||s.indexOf('phone')>-1)
+    return 'You can reach the Journal directly on WhatsApp at 0300 2700344, or through the Contact page. Every message is read personally.';
+  if(s.indexOf('categor')>-1||s.indexOf('topic')>-1||s.indexOf('subject')>-1)
+    return 'The Journal has three shelves: History (princely states, canals, railways), Society (how we live now), and Law & Life (plain-word notes from the courtroom). Tap Categories in the top strip to browse them.';
+  if(s.indexOf('latest')>-1||s.indexOf('new')>-1||s.indexOf('article')>-1||s.indexOf('essay')>-1||s.indexOf('read')>-1)
+    return 'The featured story is "Bahawalnagar: The Town That Took a Nawab\u2019s Name" — the history of how Rojhanwali became Bahawalnagar. You will find seven more essays on the Home page.';
+  if(s.indexOf('blog')>-1||s.indexOf('about')>-1||s.indexOf('journal')>-1)
+    return 'The Kanwar Journal is a blog of essays on history, society and everyday law, written from Bahawalnagar by an advocate who believes a society that reads its own history makes better decisions.';
+  if(s.indexOf('subscribe')>-1||s.indexOf('follow')>-1)
+    return 'Use the green WhatsApp button on the Home page to subscribe — each new essay will be sent to your phone the day it is published.';
+  if(s.indexOf('salam')>-1||s.indexOf('hello')>-1||s.indexOf('hi')>-1)
+    return 'Wa Alaikum Assalam, and welcome to The Kanwar Journal. Ask me about the essays, the author, or how this blog earns.';
+  return 'A good question. I can tell you about the essays, the categories, the author, how this blog earns through AdSense, or how to contact the Journal — please ask about any of these.';
+}
+document.getElementById('botBtn').addEventListener('click',function(){
+  botPanel.classList.toggle('open');
+  if(botPanel.classList.contains('open')&&!greeted){
+    greeted=true;
+    setTimeout(function(){ addMsg('Assalam o Alaikum, welcome to The Kanwar Journal. I am the Journal Assistant — ask me about the essays, the author, or how this blog earns.','bot'); },250);
+  }
+});
+document.getElementById('botClose').addEventListener('click',function(){ botPanel.classList.remove('open'); });
+function sendBot(){
+  var inp=document.getElementById('botText');
+  var v=inp.value.trim(); if(!v) return;
+  addMsg(v,'me'); inp.value='';
+  setTimeout(function(){ addMsg(botAnswer(v),'bot'); },450);
+}
+document.getElementById('botSend').addEventListener('click',sendBot);
+document.getElementById('botText').addEventListener('keydown',function(e){ if(e.key==='Enter') sendBot(); });
+document.querySelectorAll('.qchip').forEach(function(c){
+  c.addEventListener('click',function(){
+    var q=c.getAttribute('data-q');
+    addMsg(q,'me');
+    setTimeout(function(){ addMsg(botAnswer(q),'bot'); },450);
+  });
+});
+</script>
+</body>
+</html>
